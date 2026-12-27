@@ -1,0 +1,23 @@
+{
+  "id": "off_roader",
+  "name": "Off-Roader",
+  "category": "Off-Road SUV",
+  "paints": [
+    { "name": "Desert Sand", "paint": "C8B48A", "accent": "1E1E1E" },
+    { "name": "Forest Green", "paint": "2F4A35", "accent": "1E1E1E" },
+    { "name": "Signal Orange", "paint": "E5621C", "accent": "1E1E1E" }
+  ],
+  "wheelDiameter": 0.80,
+  "tireWidth": 0.33,
+  "rimStyle": "dish",
+  "trackWidth": 1.62,
+  "wheelbase": 2.60,
+  "wheelPoke": 0.03,
+  "camberFront": 0,
+  "camberRear": 0,
+  "rideHeight": 0.40,
+  "stiffness": 0.2,
+  "damping": 0.35,
+  "popups": false,
+  "hornPitch": 300
+}

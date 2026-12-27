@@ -1,0 +1,23 @@
+{
+  "id": "hot_hatch",
+  "name": "Hot Hatch",
+  "category": "Hatchback",
+  "paints": [
+    { "name": "Hot Red", "paint": "C8102E", "accent": "141414" },
+    { "name": "Chalk White", "paint": "ECEAE3", "accent": "C8102E" },
+    { "name": "Electric Blue", "paint": "1F5FD6", "accent": "141414" }
+  ],
+  "wheelDiameter": 0.64,
+  "tireWidth": 0.22,
+  "rimStyle": "sixSpoke",
+  "trackWidth": 1.48,
+  "wheelbase": 2.40,
+  "wheelPoke": 0.01,
+  "camberFront": -2,
+  "camberRear": -3,
+  "rideHeight": 0.10,
+  "stiffness": 0.7,
+  "damping": 0.6,
+  "popups": false,
+  "hornPitch": 520
+}

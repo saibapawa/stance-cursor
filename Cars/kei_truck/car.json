@@ -1,0 +1,23 @@
+{
+  "id": "kei_truck",
+  "name": "Kei Truck",
+  "category": "Kei Truck",
+  "paints": [
+    { "name": "Farm White", "paint": "F2F2EC", "accent": "222222" },
+    { "name": "Army Green", "paint": "4E5E3A", "accent": "1C1C1C" },
+    { "name": "Sky Blue", "paint": "7FB2D9", "accent": "222222" }
+  ],
+  "wheelDiameter": 0.55,
+  "tireWidth": 0.16,
+  "rimStyle": "steelie",
+  "trackWidth": 1.30,
+  "wheelbase": 1.90,
+  "wheelPoke": 0.0,
+  "camberFront": 0,
+  "camberRear": 0,
+  "rideHeight": 0.16,
+  "stiffness": 0.35,
+  "damping": 0.45,
+  "popups": false,
+  "hornPitch": 760
+}

@@ -1,0 +1,9 @@
+.build/
+build/
+.superpowers/
+.DS_Store
+*.blend1
+__pycache__/
+
+# Internal design and plan notes stay local.
+docs/superpowers/

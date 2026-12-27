@@ -1,0 +1,23 @@
+{
+  "id": "wide_gt",
+  "name": "Wide GT",
+  "category": "Wide-body Coupe",
+  "paints": [
+    { "name": "Deep Violet", "paint": "3B1F5C", "accent": "101010" },
+    { "name": "Cement Gray", "paint": "8A8D8F", "accent": "D4202A" },
+    { "name": "Coast Blue", "paint": "1D4FA3", "accent": "101010" }
+  ],
+  "wheelDiameter": 0.66,
+  "tireWidth": 0.27,
+  "rimStyle": "mesh",
+  "trackWidth": 1.62,
+  "wheelbase": 2.65,
+  "wheelPoke": 0.06,
+  "camberFront": -8,
+  "camberRear": -10,
+  "rideHeight": 0.06,
+  "stiffness": 0.85,
+  "damping": 0.75,
+  "popups": false,
+  "hornPitch": 420
+}

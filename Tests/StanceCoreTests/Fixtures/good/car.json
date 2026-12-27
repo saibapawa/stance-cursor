@@ -1,0 +1,22 @@
+{
+  "id": "test-coupe",
+  "name": "Test Coupe",
+  "category": "Coupe",
+  "paints": [
+    { "name": "Signal Red", "paint": "C8102E", "accent": "1A1A1A" },
+    { "name": "Chalk", "paint": "e8e6df", "accent": "B08D57" }
+  ],
+  "wheelDiameter": 0.65,
+  "tireWidth": 0.225,
+  "rimStyle": "mesh",
+  "trackWidth": 1.5,
+  "wheelbase": 2.5,
+  "wheelPoke": 0.02,
+  "camberFront": -3,
+  "camberRear": -5,
+  "rideHeight": 0.11,
+  "stiffness": 0.7,
+  "damping": 0.6,
+  "popups": true,
+  "hornPitch": 440
+}
