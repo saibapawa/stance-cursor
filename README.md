@@ -10,6 +10,32 @@ drives after the pointer.
 Five cars come with it: Hot Hatch, Rotary Coupe (with pop-up headlights), Kei Truck, Wide GT and
 Off-Roader, each in a few paints.
 
+![The five cars](docs/media/images/lineup.png)
+
+## See it
+
+| | | |
+|:---:|:---:|:---:|
+| ![Left click](docs/media/gifs/left-click-headlights.gif)<br>**Left click:** headlights | ![Right click](docs/media/gifs/right-click-amber.gif)<br>**Right click:** amber | ![Drag to select](docs/media/gifs/drag-select-hazards.gif)<br>**Drag to select:** hazards |
+| ![Pop-up lights](docs/media/gifs/pop-up-headlights.gif)<br>**Pop-up headlights** | ![Scroll](docs/media/gifs/scroll-wheelspin.gif)<br>**Scroll:** wheelspin | ![Shake](docs/media/gifs/shake-spin-out.gif)<br>**Shake the mouse:** spin out |
+| ![Suspension](docs/media/gifs/suspension-and-steering.gif)<br>**Suspension and steering** | ![App launch](docs/media/gifs/rev-on-app-launch.gif)<br>**An app opens:** rev | ![Volume](docs/media/gifs/volume-horn.gif)<br>**Volume change:** horn |
+
+The GIFs are silent. The clips with sound are in [docs/media/features](docs/media/features), and a
+full tour of each car is in [docs/media/videos](docs/media/videos):
+[Hot Hatch](docs/media/videos/hot_hatch-tour.mp4) ·
+[Rotary Coupe](docs/media/videos/rotary_coupe-tour.mp4) ·
+[Kei Truck](docs/media/videos/kei_truck-tour.mp4) ·
+[Wide GT](docs/media/videos/wide_gt-tour.mp4) ·
+[Off-Roader](docs/media/videos/off_roader-tour.mp4).
+
+**Paints**
+
+![Every car in every paint](docs/media/images/all-paints.png)
+
+**Sizes:** Small, Medium and Large.
+
+![Sizes](docs/media/images/sizes.png)
+
 ## Install
 
 Requires macOS 14 or later and Xcode (the build makes one app for both Apple silicon and Intel
@@ -64,3 +90,10 @@ straight away. How to make one in Blender is in [docs/MAKING-A-CAR.md](docs/MAKI
 - `--preview` opens the Preview window at launch.
 - `--car <folder> --demo drive|still` drives one car on a scripted pointer, leaving your arrow
   alone; add `--fps 30` to try the Smooth Motion off rate.
+- `--demo tour` runs every reaction in turn on a 24 s loop, for recording showcase clips. Add
+  `--sounds Sounds`, `--paint <n>`, `--size small|medium|large`, and `--tour-at x,y`
+  (global points, y up) with `--tour-radius <points>` to place the loop.
+- `scripts/record-showcase.swift` records part of the main display showing only the wallpaper
+  and the car, with the car's sound: no desktop icons, widgets, other windows or pointer. Build
+  it with `swiftc -O scripts/record-showcase.swift -o build/record-showcase`; it needs the
+  Screen Recording permission.
