@@ -38,16 +38,63 @@ full tour of each car is in [docs/media/videos](docs/media/videos):
 
 ## Install
 
-Requires macOS 14 or later and Xcode (the build makes one app for both Apple silicon and Intel
-Macs, which needs full Xcode).
+You build Stance Cursor on your own Mac. It takes about 10 minutes the first time, most of it
+waiting for Xcode to download. You only type one command.
 
-```bash
-./build.sh
-```
+**You need:** a Mac on macOS 14 (Sonoma) or later, and about 15 GB free for Xcode.
 
-This builds the app, runs its self-test, and installs it to `~/Applications/Stance Cursor.app`.
-It does not start it: open Stance Cursor from `~/Applications` afterwards.
-`./build.sh --no-install` only builds, into `build/`.
+### 1. Get Xcode (one time)
+
+1. Open the **App Store**, search for **Xcode**, and click **Get**. It is free and large, so it
+   can take a while.
+2. Open **Xcode** once when it finishes. Click **Agree** on the license and let it install its
+   extra parts, then quit Xcode. You won't need to open it again.
+
+### 2. Download Stance Cursor
+
+1. At the top of this page, click the green **Code** button, then **Download ZIP**.
+2. Open your **Downloads** folder and double-click the ZIP. You get a folder named
+   `stance-cursor-main`.
+
+### 3. Build and install it
+
+1. Open **Terminal**: press **Command-Space**, type `Terminal`, press **Return**.
+2. Type `cd` and a space (don't press Return yet). Then drag the `stance-cursor-main` folder
+   from Finder into the Terminal window and press **Return**.
+3. Copy this line, paste it into Terminal, and press **Return**:
+
+   ```bash
+   ./build.sh
+   ```
+
+4. Wait a few minutes. When it's done, the second-to-last line ends in `0 failed` and the last
+   line starts with `Installed`. If it stops with an error instead, see **If something goes
+   wrong** below.
+
+### 4. Open it
+
+1. In Finder, choose **Go → Home** from the menu bar, then open **Applications**. (This is your
+   own Applications folder, inside your home folder.)
+2. Double-click **Stance Cursor**. A small car icon appears in the menu bar at the top of the
+   screen. Click it and choose **On**, and your pointer becomes a car.
+
+Because you built it yourself, macOS opens it without the "unidentified developer" warning.
+To have it start when you log in, add it in **System Settings → General → Login Items**.
+
+### If something goes wrong
+
+- **"xcrun: error" or "requires Xcode"**: Xcode isn't finished installing or hasn't been opened
+  once. Do step 1 again, then run `./build.sh` again.
+- **"You have not agreed to the Xcode license"**: run `sudo xcodebuild -license accept`, type
+  your Mac password (nothing shows as you type), press **Return**, then run `./build.sh` again.
+- **"permission denied: ./build.sh"**: run `chmod +x build.sh`, then `./build.sh` again.
+- **"no such file or directory: ./build.sh"**: Terminal isn't in the right folder. Redo step 3.2.
+- **Your arrow disappeared and won't come back**: press **Control-Option-Command-V**, or quit
+  Stance Cursor from its menu. The arrow always returns when the app stops.
+
+To update later, download the ZIP again and repeat steps 2 and 3. Your settings are kept.
+
+For developers: `./build.sh --no-install` only builds, into `build/`.
 
 ## Using it
 
