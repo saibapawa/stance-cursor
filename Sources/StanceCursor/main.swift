@@ -55,6 +55,7 @@ inputLog?.start()
 // For developers: `--car <folder>` drives that car at once.
 // With `--demo drive` or `--demo still` it follows a scripted pointer and leaves the arrow alone.
 var overlay: Overlay?
+var demoSounds: SoundPlayer?
 if let flag = CommandLine.arguments.firstIndex(of: "--car"), flag + 1 < CommandLine.arguments.count {
     do {
         let car = try Car.load(folder: URL(fileURLWithPath: CommandLine.arguments[flag + 1]))
@@ -69,7 +70,23 @@ if let flag = CommandLine.arguments.firstIndex(of: "--car"), flag + 1 < CommandL
         if let flag = CommandLine.arguments.firstIndex(of: "--fps"), flag + 1 < CommandLine.arguments.count {
             made.smoothMotion = CommandLine.arguments[flag + 1] != "30"
         }
-        made.start(car: car, paint: car.spec.paints[0], size: 46)
+        // For showcase recordings: `--paint <n>`, `--size small|medium|large`, `--sounds <folder>`.
+        func value(_ name: String) -> String? {
+            CommandLine.arguments.firstIndex(of: name).flatMap {
+                $0 + 1 < CommandLine.arguments.count ? CommandLine.arguments[$0 + 1] : nil
+            }
+        }
+        let paintIndex = value("--paint").flatMap(Int.init) ?? 0
+        let paint = car.spec.paints[min(max(paintIndex, 0), car.spec.paints.count - 1)]
+        let points = value("--size").flatMap(Settings.Size.init(rawValue:))?.points ?? 46
+        if let folder = value("--sounds") {
+            let player = SoundPlayer(folder: URL(fileURLWithPath: folder))
+            player.carHasPopups = car.spec.popups
+            player.prepare(pitch: car.spec.hornPitch)
+            made.onSound = { player.play($0, pitch: car.spec.hornPitch) }
+            demoSounds = player
+        }
+        made.start(car: car, paint: paint, size: points)
         overlay = made
     } catch {
         fputs("\(error)\n", stderr)

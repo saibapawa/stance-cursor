@@ -124,7 +124,8 @@ final class Overlay: NSObject {
     /// A scripted pointer for trying the car without touching the real one: the arrow stays, and
     /// the car follows a made-up pointer that loops, clicks and drags (`drive`) or sits (`still`).
     enum Demo: String {
-        case drive, still
+        /// `tour` runs every reaction in turn on a 24 s loop, for recording showcase videos.
+        case drive, still, tour
     }
 
     /// In car lengths: the square its glows and smoke stay in, and the view it drives about in.
@@ -392,7 +393,14 @@ final class Overlay: NSObject {
         func crossed(every period: Double, at offset: Double) -> Bool {
             ((demoTime - offset) / period).rounded(.down) > ((before - offset) / period).rounded(.down)
         }
-        let center = CGPoint(x: m.screen.midX, y: m.screen.midY)
+        if demo == .tour {
+            tour(before: before, into: &m)
+            return
+        }
+        // Recordings frame the main screen, wherever the real pointer is.
+        let main = NSScreen.screens.first?.frame ?? m.screen
+        m.screen = main
+        let center = CGPoint(x: main.midX, y: main.midY)
         let t = demo == .drive ? demoTime : 0
         m = MouseSample(
             p: CGPoint(x: center.x + 320 * cos(0.9 * t), y: center.y + 200 * sin(1.7 * t)),
@@ -401,5 +409,44 @@ final class Overlay: NSObject {
             leftDowns: demo == .drive && (crossed(every: 8, at: 1) || crossed(every: 8, at: 4)) ? 1 : 0,
             rightDowns: demo == .drive && crossed(every: 8, at: 2.5) ? 1 : 0,
             screen: m.screen)
+    }
+
+    /// The showcase loop, centred on the main screen. Times in seconds within the 24 s loop:
+    /// 0.2 rev, 3–8 drive, 8 headlights, 10 amber, 12–14 hazards drag, 15–16.5 wheelspin,
+    /// 17.5 horn, 19–20.3 shake and spin out, then drive on.
+    private func tour(before: Double, into m: inout MouseSample) {
+        let period = 24.0
+        // A 3 s lead-in parked at the start, so a recording can begin before the loop does.
+        let lead = 3.0
+        if before < lead, demoTime >= lead {
+            fputs(String(format: "tour start %.3f\n", Date().timeIntervalSince1970), stderr)
+        }
+        let now = max(demoTime - lead, 0).truncatingRemainder(dividingBy: period)
+        let then = before < lead ? -1 : (before - lead).truncatingRemainder(dividingBy: period)
+        func at(_ s: Double) -> Bool { then < s && now >= s || (then >= 0 && now < then && s <= now) }
+        let screen = NSScreen.screens.first?.frame ?? m.screen
+        let c = CGPoint(x: screen.midX, y: screen.midY)
+        func loop(_ t: Double) -> CGPoint {
+            CGPoint(x: c.x + 230 * cos(0.8 * t), y: c.y + 110 * sin(1.6 * t))
+        }
+        var p: CGPoint
+        switch now {
+        case ..<3: p = loop(0)
+        case ..<15: p = loop(now - 3)
+        case ..<19: p = loop(12)
+        case ..<20.3:
+            let base = loop(12)
+            p = CGPoint(x: base.x + 80 * sin(2 * .pi * 4 * (now - 19)), y: base.y)
+        default: p = loop(12 + (now - 20.3))
+        }
+        m = MouseSample(
+            p: p,
+            left: (12..<14).contains(now),
+            leftDowns: at(8) || at(12) ? 1 : 0,
+            rightDowns: at(10) ? 1 : 0,
+            scroll: (15..<16.5).contains(now) ? 2 : 0,
+            volumeChanged: at(17.5),
+            appLaunching: at(0.2),
+            screen: screen)
     }
 }
