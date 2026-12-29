@@ -146,6 +146,9 @@ final class Overlay: NSObject {
     ]
 
     var demo: Demo?
+    /// Where the tour loops, in global points (y up), and its half-width; nil centres it on the main screen.
+    var tourCenter: CGPoint?
+    var tourRadius = 230.0
     /// Keeps App Nap away while the car stands in for the pointer.
     private var activity: NSObjectProtocol?
     /// 60 frames a second while moving when on (at most, even on a faster display), 30 when off.
@@ -425,9 +428,10 @@ final class Overlay: NSObject {
         let then = before < lead ? -1 : (before - lead).truncatingRemainder(dividingBy: period)
         func at(_ s: Double) -> Bool { then < s && now >= s || (then >= 0 && now < then && s <= now) }
         let screen = NSScreen.screens.first?.frame ?? m.screen
-        let c = CGPoint(x: screen.midX, y: screen.midY)
+        let c = tourCenter ?? CGPoint(x: screen.midX, y: screen.midY)
+        let r = tourRadius
         func loop(_ t: Double) -> CGPoint {
-            CGPoint(x: c.x + 230 * cos(0.8 * t), y: c.y + 110 * sin(1.6 * t))
+            CGPoint(x: c.x + r * cos(0.8 * t), y: c.y + r * 0.48 * sin(1.6 * t))
         }
         var p: CGPoint
         switch now {
@@ -436,7 +440,7 @@ final class Overlay: NSObject {
         case ..<19: p = loop(12)
         case ..<20.3:
             let base = loop(12)
-            p = CGPoint(x: base.x + 80 * sin(2 * .pi * 4 * (now - 19)), y: base.y)
+            p = CGPoint(x: base.x + max(r * 0.35, 60) * sin(2 * .pi * 4 * (now - 19)), y: base.y)
         default: p = loop(12 + (now - 20.3))
         }
         m = MouseSample(

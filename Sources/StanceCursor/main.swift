@@ -86,6 +86,11 @@ if let flag = CommandLine.arguments.firstIndex(of: "--car"), flag + 1 < CommandL
             made.onSound = { player.play($0, pitch: car.spec.hornPitch) }
             demoSounds = player
         }
+        // `--tour-at x,y` (global points, y up) and `--tour-radius r` place the tour loop.
+        if let at = value("--tour-at")?.split(separator: ",").compactMap({ Double($0) }), at.count == 2 {
+            made.tourCenter = CGPoint(x: at[0], y: at[1])
+        }
+        if let r = value("--tour-radius").flatMap(Double.init) { made.tourRadius = r }
         made.start(car: car, paint: paint, size: points)
         overlay = made
     } catch {
