@@ -24,10 +24,14 @@ public struct Settings: Codable, Equatable, Sendable {
     public var smoothMotion: Bool
     /// Whether a car with a soft top has it folded away.
     public var topDown: Bool
+    /// Whether the keys below fire the car's reactions in any app.
+    public var keypadControls: Bool
+    public var keyBindings: KeyBindings
 
     public init(
         enabled: Bool = true, carId: String = "", paintName: String = "",
-        size: Size = .medium, sounds: Bool = true, smoothMotion: Bool = true, topDown: Bool = false
+        size: Size = .medium, sounds: Bool = true, smoothMotion: Bool = true, topDown: Bool = false,
+        keypadControls: Bool = false, keyBindings: KeyBindings = .standard
     ) {
         self.enabled = enabled
         self.carId = carId
@@ -36,10 +40,12 @@ public struct Settings: Codable, Equatable, Sendable {
         self.sounds = sounds
         self.smoothMotion = smoothMotion
         self.topDown = topDown
+        self.keypadControls = keypadControls
+        self.keyBindings = keyBindings
     }
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, carId, paintName, size, sounds, smoothMotion, topDown
+        case enabled, carId, paintName, size, sounds, smoothMotion, topDown, keypadControls, keyBindings
     }
 
     /// Settings saved by an earlier version lack the newer choices; those take their defaults.
@@ -52,7 +58,9 @@ public struct Settings: Codable, Equatable, Sendable {
             size: try c.decode(Size.self, forKey: .size),
             sounds: try c.decode(Bool.self, forKey: .sounds),
             smoothMotion: try c.decodeIfPresent(Bool.self, forKey: .smoothMotion) ?? true,
-            topDown: try c.decodeIfPresent(Bool.self, forKey: .topDown) ?? false)
+            topDown: try c.decodeIfPresent(Bool.self, forKey: .topDown) ?? false,
+            keypadControls: try c.decodeIfPresent(Bool.self, forKey: .keypadControls) ?? false,
+            keyBindings: try c.decodeIfPresent(KeyBindings.self, forKey: .keyBindings) ?? .standard)
     }
 
     /// The settings saved at `url`, or the defaults if there are none. A file that cannot be read

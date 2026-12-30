@@ -250,6 +250,14 @@ final class Overlay: NSObject {
         activity = nil
     }
 
+    /// Fires a reaction from a key, waking the car if it rests.
+    func trigger(_ action: KeyAction) {
+        guard running else { return }
+        reactor.trigger(action)
+        rest(false)
+        step()
+    }
+
     func setCar(_ car: Car, paint: CarSpec.Paint) {
         self.car = car
         self.paint = paint

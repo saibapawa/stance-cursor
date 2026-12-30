@@ -59,10 +59,11 @@ final class AppMenu: NSObject {
         statusItem.button?.image = NSImage(systemSymbolName: "car.fill", accessibilityDescription: "Stance Cursor")
 
         let status = Hotkey.register(
-            keyCode: kVK_ANSI_V, modifiers: controlKey | optionKey | cmdKey
+            id: 1, keyCode: kVK_ANSI_V, modifiers: controlKey | optionKey | cmdKey
         ) { [weak self] in self?.toggle() }
         if status != noErr { fputs("The shortcut could not be registered (error \(status)).\n", stderr) }
 
+        applyKeys()
         if settings.enabled { start() }
         rebuild()
         watchers = roots.map { root in
@@ -111,7 +112,49 @@ final class AppMenu: NSObject {
             userCars: roots[roots.count - 1], sounds: sounds,
             carPoints: { [weak self] in self?.settings.size.points ?? Settings.Size.medium.points })
         preview = window
+        window.keys = settings.keyBindings
+        window.keypadControls = settings.keypadControls
+        window.onKeysChange = { [weak self] keys, on in
+            guard let self else { return }
+            settings.keyBindings = keys
+            settings.keypadControls = on
+            applyKeys()
+            save()
+        }
+        window.onChoosingKey = { [weak self] choosing in self?.applyKeys(paused: choosing) }
         window.show(catalog, driving: current, paint: settings.paintName)
+    }
+
+    /// Registers the reaction keys while Keypad Controls is on. `paused` lets every key through,
+    /// while one is being chosen in the Preview window.
+    private func applyKeys(paused: Bool = false) {
+        for (i, action) in KeyAction.allCases.enumerated() {
+            let id = UInt32(100 + i)
+            guard settings.keypadControls, !paused, let key = settings.keyBindings.key(for: action) else {
+                Hotkey.unregister(id: id)
+                continue
+            }
+            let status = Hotkey.register(id: id, keyCode: Int(key), modifiers: 0) { [weak self] in
+                self?.fire(action)
+            }
+            if status != noErr { fputs("The \(action.title) key could not be registered (error \(status)).\n", stderr) }
+        }
+    }
+
+    /// A reaction key goes to the Preview window's car while that window is in front, else to the cursor's.
+    private func fire(_ action: KeyAction) {
+        if let preview, preview.isFront {
+            preview.fire(action)
+        } else {
+            overlay?.trigger(action)
+        }
+    }
+
+    @objc private func toggleKeypadControls() {
+        settings.keypadControls.toggle()
+        preview?.keypadControls = settings.keypadControls
+        applyKeys()
+        save()
     }
 
     /// Takes the car away and gives the arrow back.
@@ -225,6 +268,10 @@ final class AppMenu: NSObject {
         }))
         menu.addItem(item("Sounds", #selector(toggleSounds), checked: settings.sounds))
         menu.addItem(item("Smooth Motion (60 fps)", #selector(toggleSmoothMotion), checked: settings.smoothMotion))
+        let keypad = item("Keypad Controls", #selector(toggleKeypadControls), checked: settings.keypadControls)
+        keypad.toolTip = "Fires the car's lights, horn and more from keypad keys in any app. "
+            + "Change the keys in Preview Cars."
+        menu.addItem(keypad)
         menu.addItem(.separator())
 
         menu.addItem(item("Preview Cars…", #selector(showPreview)))

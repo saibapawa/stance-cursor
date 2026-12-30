@@ -104,20 +104,34 @@ public final class Reactor {
     private var lastInput = 0.0
     private var sleeping = false
 
+    /// Reactions asked for by keys since the last step.
+    private var pending: Set<KeyAction> = []
+    /// When a key turned the hazards on, or nil while they are off.
+    private var keyHazardsStart: Double?
+
     public init() {}
+
+    /// Fires a reaction on the next step, as a key does. Hazards and the soft top switch on and
+    /// off; the rest fire once.
+    public func trigger(_ action: KeyAction) {
+        pending.insert(action)
+    }
 
     public func step(dt: Double, _ m: MouseSample, pose: CarPose, reduceMotion: Bool) -> ReactionState {
         time += max(dt, 0)
         started = true
         var state = ReactionState()
+        let keys = pending
+        pending = []
+        if !keys.isEmpty { lastInput = time }
 
         wake(m)
-        lights(m, reduceMotion: reduceMotion, into: &state)
+        lights(m, keys, reduceMotion: reduceMotion, into: &state)
         popups(dt: dt, m, into: &state)
-        softTop(dt: dt, m, reduceMotion: reduceMotion, into: &state)
-        hazards(m, into: &state)
-        effects(m, into: &state)
-        if m.volumeChanged { state.sounds.append(.horn) }
+        softTop(dt: dt, m, keys, reduceMotion: reduceMotion, into: &state)
+        hazards(m, keys, into: &state)
+        effects(m, keys, into: &state)
+        if m.volumeChanged || keys.contains(.horn) { state.sounds.append(.horn) }
 
         state.sleeping = sleeping
         state.effect = effect
@@ -136,10 +150,14 @@ public final class Reactor {
         sleeping = time - lastInput >= sleepDelay
     }
 
-    private func lights(_ m: MouseSample, reduceMotion: Bool, into state: inout ReactionState) {
-        if m.leftDowns > 0 { headlightStart = time }
-        if m.rightDowns > 0 { amberStart = time }
-        if m.leftDowns > 0 || m.rightDowns > 0 { beamTarget = m.p }
+    private func lights(
+        _ m: MouseSample, _ keys: Set<KeyAction>, reduceMotion: Bool, into state: inout ReactionState
+    ) {
+        let head = m.leftDowns > 0 || keys.contains(.headlights)
+        let amber = m.rightDowns > 0 || keys.contains(.amber)
+        if head { headlightStart = time }
+        if amber { amberStart = time }
+        if head || amber { beamTarget = m.p }
 
         func brightness(since start: Double) -> Double {
             let left = max(1 - (time - start) / ReactionTiming.flash, 0)
@@ -160,10 +178,15 @@ public final class Reactor {
         state.popupOpen = popupOpen
     }
 
-    private func softTop(dt: Double, _ m: MouseSample, reduceMotion: Bool, into state: inout ReactionState) {
-        if hasSoftTop, m.otherDowns > 0 {
+    private func softTop(
+        dt: Double, _ m: MouseSample, _ keys: Set<KeyAction>, reduceMotion: Bool, into state: inout ReactionState
+    ) {
+        if hasSoftTop, m.otherDowns > 0 || keys.contains(.softTop) {
             // Two presses in one frame, or a second soon after the first, make a double click.
-            if m.otherDowns >= 2 || time - lastMiddleDown <= ReactionTiming.doubleClick {
+            // Its key switches the top at once.
+            if keys.contains(.softTop) || m.otherDowns >= 2
+                || time - lastMiddleDown <= ReactionTiming.doubleClick
+            {
                 topDown.toggle()
                 lastMiddleDown = -.infinity
                 state.sounds.append(.softTop)
@@ -182,7 +205,8 @@ public final class Reactor {
         state.topFold = hasSoftTop ? topFold : 0
     }
 
-    private func hazards(_ m: MouseSample, into state: inout ReactionState) {
+    private func hazards(_ m: MouseSample, _ keys: Set<KeyAction>, into state: inout ReactionState) {
+        if keys.contains(.hazards) { keyHazardsStart = keyHazardsStart == nil ? time : nil }
         if m.leftDowns > 0 || !m.left {
             pressPoint = nil
             dragStart = nil
@@ -195,15 +219,17 @@ public final class Reactor {
             }
         }
 
-        let lit = dragStart.map { Int((time - $0) / ReactionTiming.hazardHalfPeriod).isMultiple(of: 2) } ?? false
+        // A drag blinks them while it lasts; their key leaves them on until it is pressed again.
+        let since = dragStart ?? keyHazardsStart
+        let lit = since.map { Int((time - $0) / ReactionTiming.hazardHalfPeriod).isMultiple(of: 2) } ?? false
         if lit, !hazardLit { state.sounds.append(.hazardTick) }
         hazardLit = lit
-        state.hazardsOn = dragStart != nil
+        state.hazardsOn = since != nil
         state.hazardLit = lit
     }
 
-    private func effects(_ m: MouseSample, into state: inout ReactionState) {
-        if m.scroll != 0 { lastScroll = time }
+    private func effects(_ m: MouseSample, _ keys: Set<KeyAction>, into state: inout ReactionState) {
+        if m.scroll != 0 || keys.contains(.wheelspin) { lastScroll = time }
         let age = time - effectStart
         let over = switch effect {
         case .none: false
@@ -231,7 +257,11 @@ public final class Reactor {
                 begin(.rumble, sound: nil)
             }
         }
-        if m.scroll != 0 { begin(.wheelspin, sound: .squeal) }
+        if m.scroll != 0 || keys.contains(.wheelspin) { begin(.wheelspin, sound: .squeal) }
+        if keys.contains(.spinOut) {
+            lastShake = time
+            begin(.spinOut, sound: .squeal)
+        }
         if m.appLaunching { begin(.rev, sound: .rev) }
     }
 

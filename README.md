@@ -10,6 +10,8 @@ drives after the pointer.
 - **Dragging to select** blinks the hazards.
 - **Double-clicking the middle button** folds the Track Roadster's soft top away; do it again to
   put the top back up. It stays the way you left it.
+- **Keypad Controls** (in the menu) fire the lights, hazards, wheelspin, spin-out, horn and soft top
+  from keypad keys 1 to 7, in any app. Change the keys in Preview Cars.
 
 Six cars come with it: Hot Hatch, Rotary Coupe (with pop-up headlights), Kei Truck, Wide GT,
 Off-Roader and Track Roadster, each in a few paints.

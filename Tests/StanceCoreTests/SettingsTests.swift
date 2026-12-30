@@ -112,4 +112,16 @@ struct SettingsTests {
         let copy = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
         #expect(copy.topDown)
     }
+
+    @Test func keypadControlsStartOffWithTheStandardKeys() throws {
+        #expect(!Settings().keypadControls)
+        let old = #"{"enabled":true,"carId":"a","paintName":"b","size":"medium","sounds":true}"#
+        let read = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
+        #expect(!read.keypadControls && read.keyBindings == .standard)
+        var settings = Settings()
+        settings.keypadControls = true
+        settings.keyBindings.set(0x69, for: .horn)
+        let copy = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        #expect(copy == settings)
+    }
 }

@@ -31,3 +31,69 @@ struct PreviewWindowTests {
         #expect(window.car?.spec == spec)
     }
 }
+
+/// Choosing keys in the window, without showing it.
+@MainActor
+struct PreviewKeyTests {
+    private func window() -> (PreviewWindow, () -> [KeyBindings]) {
+        _ = NSApplication.shared
+        let window = PreviewWindow(
+            userCars: FileManager.default.temporaryDirectory, sounds: SoundPlayer(folder: nil), carPoints: { 46 })
+        var saved: [KeyBindings] = []
+        window.onKeysChange = { keys, _ in saved.append(keys) }
+        return (window, { saved })
+    }
+
+    @Test func aFunctionKeyBecomesTheChosenReactionsKey() {
+        let (window, saved) = window()
+        window.startChoosing(.horn)
+        #expect(window.handleKey(0x69))
+        #expect(window.keys.key(for: .horn) == 0x69)
+        #expect(window.choosingKey == nil)
+        #expect(saved() == [window.keys])
+    }
+
+    @Test func aLetterKeyIsRefusedAndNothingChanges() {
+        let (window, saved) = window()
+        window.startChoosing(.horn)
+        #expect(window.handleKey(0x00))
+        #expect(window.keys == .standard)
+        #expect(window.choosingKey == nil)
+        #expect(saved().isEmpty)
+    }
+
+    @Test func escapeKeepsTheKeyAndDeleteRemovesIt() {
+        let (window, saved) = window()
+        window.startChoosing(.amber)
+        window.handleKey(0x35)
+        #expect(window.keys == .standard && saved().isEmpty)
+        window.startChoosing(.amber)
+        window.handleKey(0x33)
+        #expect(window.keys.key(for: .amber) == nil)
+        #expect(saved().count == 1)
+    }
+
+    @Test func choosingAKeyAnotherReactionHadMovesIt() {
+        let (window, _) = window()
+        let hornKey = KeyBindings.standard.key(for: .horn)!
+        window.startChoosing(.headlights)
+        window.handleKey(hornKey)
+        #expect(window.keys.action(for: hornKey) == .headlights)
+        #expect(window.keys.key(for: .horn) == nil)
+    }
+
+    @Test func boundKeysAreUsedAndOthersPassOn() {
+        let (window, _) = window()
+        #expect(window.handleKey(KeyBindings.standard.key(for: .horn)!))
+        #expect(!window.handleKey(0x00))
+    }
+
+    @Test func choosingTellsTheAppToLetKeysThrough() {
+        let (window, _) = window()
+        var states: [Bool] = []
+        window.onChoosingKey = { states.append($0) }
+        window.startChoosing(.horn)
+        window.handleKey(0x69)
+        #expect(states == [true, false])
+    }
+}

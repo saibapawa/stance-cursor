@@ -102,8 +102,12 @@ if let flag = CommandLine.arguments.firstIndex(of: "--car"), flag + 1 < CommandL
 // Without a developer flag, the app proper: the menu, the saved settings and the installed cars.
 var devStatusItem: NSStatusItem?
 if overlay == nil, inputLog == nil {
-    let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Stance Cursor")
+    // For developers: `--support <folder>` keeps settings and cars apart from the real ones.
+    let supportFlag = CommandLine.arguments.firstIndex(of: "--support")
+        .flatMap { $0 + 1 < CommandLine.arguments.count ? CommandLine.arguments[$0 + 1] : nil }
+    let support = supportFlag.map { URL(fileURLWithPath: $0) }
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Stance Cursor")
     // Somewhere for the user to drop cars.
     let userCars = support.appendingPathComponent("Cars")
     try? FileManager.default.createDirectory(at: userCars, withIntermediateDirectories: true)

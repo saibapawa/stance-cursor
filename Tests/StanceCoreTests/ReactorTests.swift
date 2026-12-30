@@ -401,3 +401,75 @@ private func roadster() -> Reactor {
     reactor.topDown = true
     #expect(reactor.step().topFold == 1)
 }
+
+// MARK: Keys
+
+@Test func headlightKeyFlashesTheHeadlightsAtThePointer() {
+    let reactor = Reactor()
+    reactor.trigger(.headlights)
+    let state = reactor.step()
+    #expect(state.headlight > 0.9 && state.amber == 0 && state.beamTarget == home)
+    #expect(reactor.step().headlight < state.headlight)
+}
+
+@Test func amberKeyFlashesAmber() {
+    let reactor = Reactor()
+    reactor.trigger(.amber)
+    let state = reactor.step()
+    #expect(state.amber > 0.9 && state.headlight == 0)
+}
+
+@Test func aKeyFiresOnceOnly() {
+    let reactor = Reactor()
+    reactor.trigger(.horn)
+    #expect(reactor.step().sounds.contains(.horn))
+    #expect(!reactor.step().sounds.contains(.horn))
+}
+
+@Test func hazardKeyLeavesThemOnUntilPressedAgain() {
+    let reactor = Reactor()
+    reactor.trigger(.hazards)
+    let on = reactor.run(2)
+    let allOn = on.allSatisfy { $0.hazardsOn }
+    let blinks = on.contains { $0.hazardLit } && on.contains { !$0.hazardLit }
+    #expect(allOn && blinks)
+    reactor.trigger(.hazards)
+    #expect(!reactor.step().hazardsOn)
+}
+
+@Test func wheelspinAndSpinOutKeysStartTheirEffects() {
+    let reactor = Reactor()
+    reactor.trigger(.wheelspin)
+    let spin = reactor.step()
+    #expect(spin.effect == .wheelspin && spin.sounds.contains(.squeal))
+    reactor.trigger(.spinOut)
+    #expect(reactor.step().effect == .spinOut)
+    reactor.run(ReactionTiming.spinOut + 0.1)
+    #expect(reactor.step().effect == .none)
+}
+
+@Test func softTopKeySwitchesTheTopAtOnce() {
+    let reactor = roadster()
+    var changes: [Bool] = []
+    reactor.onTopChange = { changes.append($0) }
+    reactor.trigger(.softTop)
+    #expect(reactor.step().sounds == [.softTop])
+    reactor.trigger(.softTop)
+    reactor.step()
+    #expect(changes == [true, false])
+}
+
+@Test func softTopKeyDoesNothingWithoutATop() {
+    let reactor = Reactor()
+    reactor.trigger(.softTop)
+    #expect(reactor.step().sounds.isEmpty)
+    #expect(!reactor.topDown)
+}
+
+@Test func aKeyWakesASleepingCar() {
+    let reactor = Reactor()
+    #expect(reactor.run(41).last?.sleeping == true)
+    reactor.trigger(.wheelspin)
+    let state = reactor.step()
+    #expect(!state.sleeping && state.effect == .wheelspin)
+}
