@@ -18,12 +18,16 @@ struct StageReactions {
     private var effect = Effect.none
     private var effectStart = 0.0
     private var popupOpen = 0.0
+    private var topDown = false
+    private var topFold = 0.0
 
     mutating func headlights() { headlightStart = time }
     mutating func amber() { amberStart = time }
     /// The pop-ups open with the horn; its sound is the caller's to play.
     mutating func horn() { hornStart = time }
     mutating func toggleHazards() { hazardsStart = hazardsStart == nil ? time : nil }
+    /// Folds the soft top away, or raises it; its sound is the caller's to play.
+    mutating func toggleTop() { topDown.toggle() }
 
     mutating func start(_ effect: Effect) {
         self.effect = effect
@@ -46,6 +50,10 @@ struct StageReactions {
         let travel = dt / ReactionTiming.popupTravel
         popupOpen = open ? min(popupOpen + travel, 1) : max(popupOpen - travel, 0)
         state.popupOpen = popupOpen
+
+        let fold = reduceMotion ? 1 : dt / ReactionTiming.topTravel
+        topFold = topDown ? min(topFold + fold, 1) : max(topFold - fold, 0)
+        state.topFold = topFold
 
         if let since = hazardsStart {
             state.hazardsOn = true
@@ -80,6 +88,7 @@ final class PreviewWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
     private let paints = NSPopUpButton()
     private var buttons: [NSButton] = []
     private var hazardsButton = NSButton()
+    private var topButton = NSButton()
 
     private var folders: [CarCatalog.Folder] = []
     /// The last good car of each folder, by path, so that a car stays on the stage while its
@@ -151,6 +160,7 @@ final class PreviewWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
         paints.addItems(withTitles: car?.spec.paints.map(\.name) ?? [])
         if let chosen, paints.itemTitles.contains(chosen) { paints.selectItem(withTitle: chosen) }
         buttons.forEach { $0.isEnabled = car != nil }
+        topButton.isEnabled = car?.body.softTop != nil
         paints.isEnabled = car != nil
         stage.isHidden = car == nil
     }
@@ -177,10 +187,11 @@ final class PreviewWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
         }
         hazardsButton = button("Hazards", #selector(fireHazards))
         hazardsButton.setButtonType(.pushOnPushOff)
+        topButton = button("Soft Top", #selector(fireTop))
         let controls = NSStackView(views: [
             button("Headlights", #selector(fireHeadlights)), button("Amber", #selector(fireAmber)),
             hazardsButton, button("Wheelspin", #selector(fireWheelspin)),
-            button("Spin-out", #selector(fireSpinOut)), button("Horn", #selector(fireHorn)), paints,
+            button("Spin-out", #selector(fireSpinOut)), button("Horn", #selector(fireHorn)), topButton, paints,
         ])
 
         // The light-gray floor, which also shows when there is no car to stand on it.
@@ -275,6 +286,12 @@ final class PreviewWindow: NSObject, NSWindowDelegate, NSTableViewDataSource, NS
         guard let car else { return }
         reactions.horn()
         sounds.play(.horn, pitch: car.spec.hornPitch)
+    }
+
+    @objc private func fireTop() {
+        guard let car else { return }
+        reactions.toggleTop()
+        sounds.play(.softTop, pitch: car.spec.hornPitch)
     }
 
     @objc private func openFolder() {

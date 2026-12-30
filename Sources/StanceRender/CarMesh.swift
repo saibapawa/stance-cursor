@@ -60,6 +60,17 @@ struct CarMesh {
             headLamps += Self.lamps(in: parts.filter { $0.role == .lightHead }, slot: slot, width: body.bounds)
         }
 
+        if let top = body.softTop {
+            var fabric: [Vertex] = []
+            for part in top.parts {
+                fabric += zip(part.positions, part.normals).map {
+                    Vertex($0, normal: $1, tint: part.role.tint, slot: .softTop)
+                }
+            }
+            smoothNormals(&fabric)
+            vertices += fabric
+        }
+
         let wheel = wheelMesh(car.spec)
         for slot in [Slot.wheelFrontLeft, .wheelFrontRight, .wheelRearLeft, .wheelRearRight] {
             vertices += wheel.map {

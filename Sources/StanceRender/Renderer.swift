@@ -318,7 +318,9 @@ public final class Renderer {
         // addresses mean the same body.
         let parts = car.body.parts.withUnsafeBytes { $0.baseAddress }
         let popups = car.body.popups.withUnsafeBytes { $0.baseAddress }
-        if let loaded, let mesh, loaded.parts == parts, loaded.popups == popups, loaded.spec == car.spec {
+        if let loaded, let mesh, loaded.parts == parts, loaded.popups == popups, loaded.spec == car.spec,
+            loaded.car.body.softTop == car.body.softTop
+        {
             return mesh
         }
         let mesh = CarMesh(car)

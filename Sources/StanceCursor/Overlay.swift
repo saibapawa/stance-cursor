@@ -146,6 +146,10 @@ final class Overlay: NSObject {
     ]
 
     var demo: Demo?
+    /// Whether the soft top starts folded away; kept up to date as double middle clicks change it.
+    var topDown = false
+    /// Told when a double middle click raises or lowers the soft top.
+    var onTopChange: ((Bool) -> Void)?
     /// Where the tour loops, in global points (y up), and its half-width; nil centres it on the main screen.
     var tourCenter: CGPoint?
     var tourRadius = 230.0
@@ -201,6 +205,11 @@ final class Overlay: NSObject {
         self.size = size
         follower = Follower(lengthPoints: size)
         reactor = Reactor()
+        reactor.topDown = topDown
+        reactor.onTopChange = { [weak self] down in
+            self?.topDown = down
+            self?.onTopChange?(down)
+        }
         setCar(car, paint: paint)
         last = nil
         slowFrames = SlowFrameWatch()
@@ -245,6 +254,7 @@ final class Overlay: NSObject {
         self.car = car
         self.paint = paint
         suspension = Suspension(spec: car.spec)
+        reactor.hasSoftTop = car.body.softTop != nil
         lastRawSpin = 0
         stale = true
     }
@@ -448,6 +458,8 @@ final class Overlay: NSObject {
             left: (12..<14).contains(now),
             leftDowns: at(8) || at(12) ? 1 : 0,
             rightDowns: at(10) ? 1 : 0,
+            // Double middle clicks: the soft top folds away, then comes back up.
+            otherDowns: at(21) || at(21.25) || at(23) || at(23.25) ? 1 : 0,
             scroll: (15..<16.5).contains(now) ? 2 : 0,
             volumeChanged: at(17.5),
             appLaunching: at(0.2),

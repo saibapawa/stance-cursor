@@ -34,7 +34,8 @@ public enum OverlayLogic {
             && near(a.motion.heave, b.motion.heave, 0.0001) && near(a.motion.steer, b.motion.steer, 0.002)
             && near(a.motion.wheelSpin, b.motion.wheelSpin, 0.002)
             && quiet(a.reaction) && quiet(b.reaction)
-            && a.reaction.popupOpen == b.reaction.popupOpen && a.reaction.sleeping == b.reaction.sleeping
+            && a.reaction.popupOpen == b.reaction.popupOpen && a.reaction.topFold == b.reaction.topFold
+            && a.reaction.sleeping == b.reaction.sleeping
     }
 
     /// Whether a frame is drawn. The first still frame is, so that whatever switched off on it

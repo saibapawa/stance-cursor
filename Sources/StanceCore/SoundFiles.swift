@@ -1,8 +1,8 @@
 import Foundation
 
 extension SoundCue {
-    /// The cue's file in the Sounds folder.
-    public var fileName: String { "\(self).wav" }
+    /// The cue's file in the Sounds folder. The soft top makes the pop-up lamps' click.
+    public var fileName: String { self == .softTop ? "popup.wav" : "\(self).wav" }
 
     /// Only a car with pop-up headlights makes their noise.
     public func isHeard(carHasPopups: Bool) -> Bool { self != .popup || carHasPopups }

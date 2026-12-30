@@ -48,6 +48,12 @@ final class AppMenu: NSObject {
         }
         sounds.enabled = settings.sounds
         overlay?.smoothMotion = settings.smoothMotion
+        overlay?.topDown = settings.topDown
+        overlay?.onTopChange = { [weak self] down in
+            guard let self else { return }
+            settings.topDown = down
+            settings.save(to: settingsFile)
+        }
         // Also when the car starts off, so that turning it on finds its sounds ready.
         readySounds()
         statusItem.button?.image = NSImage(systemSymbolName: "car.fill", accessibilityDescription: "Stance Cursor")

@@ -30,11 +30,20 @@ public struct Popup: Equatable, Sendable {
     public var part: BodyPart
 }
 
+/// A folding roof: the parts of the `softtop` object, which fold back about its origin.
+public struct SoftTop: Equatable, Sendable {
+    /// The origin of the `softtop` object, in model space.
+    public var hinge: SIMD3<Float>
+    public var parts: [BodyPart]
+}
+
 /// A car body in meters, Z-up with the front toward +Y and the ground at Z = 0.
 public struct BodyModel: Sendable {
     public var parts: [BodyPart]
     public var popups: [Popup]
-    /// Covers the pop-ups too, as does `triangleCount`.
+    /// Nil for a car without a folding top.
+    public var softTop: SoftTop?
+    /// Covers the pop-ups and the soft top too, as does `triangleCount`.
     public var bounds: (min: SIMD3<Float>, max: SIMD3<Float>)
     public var triangleCount: Int
 
@@ -68,7 +77,7 @@ public struct BodyModel: Sendable {
                 "\(file) has \(body.triangleCount) triangles but must have from "
                     + "\(triangleLimits.lowerBound) to \(triangleLimits.upperBound)")
         }
-        guard (body.parts + body.popups.map(\.part)).contains(where: { $0.role == .lightHead }) else {
+        guard (body.parts + body.popups.map(\.part) + (body.softTop?.parts ?? [])).contains(where: { $0.role == .lightHead }) else {
             throw CarLoadError.body("\(file) has no headlights, so give some faces the material light_head")
         }
         let size = body.bounds.max - body.bounds.min
@@ -83,15 +92,21 @@ public struct BodyModel: Sendable {
     }
 }
 
-/// Gathers the triangles of a file's objects, sorted by role and pop-up.
+/// Gathers the triangles of a file's objects, sorted by role, pop-up and soft top.
 private struct BodyBuilder {
+    enum Piece {
+        case popup(Side)
+        case softTop
+    }
+
     struct PopupPlace {
-        var side: Side
+        var piece: Piece
         var hinge: SIMD3<Float>
     }
 
     private var parts: [PartRole: BodyPart] = [:]
     private var popups: [Side: (hinge: SIMD3<Float>, parts: [PartRole: BodyPart])] = [:]
+    private var softTop: (hinge: SIMD3<Float>, parts: [PartRole: BodyPart])?
     private var low = SIMD3<Float>(repeating: .infinity)
     private var high = SIMD3<Float>(repeating: -.infinity)
     private var triangleCount = 0
@@ -100,8 +115,9 @@ private struct BodyBuilder {
         let world = parent * (object.transform?.matrix ?? matrix_identity_float4x4)
         var popup = popup
         // Blender names the object that holds a mesh, so everything under it belongs to the pop-up.
-        if popup == nil, let side = ["popup_L": Side.left, "popup_R": .right][object.name] {
-            popup = PopupPlace(side: side, hinge: SIMD3(world.columns.3.x, world.columns.3.y, world.columns.3.z))
+        let pieces: [String: Piece] = ["popup_L": .popup(.left), "popup_R": .popup(.right), "softtop": .softTop]
+        if popup == nil, let piece = pieces[object.name] {
+            popup = PopupPlace(piece: piece, hinge: SIMD3(world.columns.3.x, world.columns.3.y, world.columns.3.z))
         }
         if let mesh = object as? MDLMesh {
             try add(mesh, world: world, popup: popup)
@@ -150,9 +166,13 @@ private struct BodyBuilder {
             }
             withExtendedLifetime((buffer, map, vertices)) {}
 
-            if let popup {
-                popups[popup.side, default: (popup.hinge, [:])].parts.merge(part)
-            } else {
+            switch popup?.piece {
+            case .popup(let side):
+                popups[side, default: (popup!.hinge, [:])].parts.merge(part)
+            case .softTop:
+                if softTop == nil { softTop = (popup!.hinge, [:]) }
+                softTop!.parts.merge(part)
+            case nil:
                 parts.merge(part)
             }
         }
@@ -183,6 +203,7 @@ private struct BodyBuilder {
                 guard let popup = popups[side] else { return [Popup]() }
                 return ordered(popup.parts).map { Popup(side: side, hinge: popup.hinge, part: $0) }
             },
+            softTop: softTop.map { SoftTop(hinge: $0.hinge, parts: ordered($0.parts)) },
             bounds: (low, high),
             triangleCount: triangleCount)
     }

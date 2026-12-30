@@ -22,10 +22,12 @@ public struct Settings: Codable, Equatable, Sendable {
     public var sounds: Bool
     /// While the car moves: 60 frames a second when on, 30 when off (about half the CPU).
     public var smoothMotion: Bool
+    /// Whether a car with a soft top has it folded away.
+    public var topDown: Bool
 
     public init(
         enabled: Bool = true, carId: String = "", paintName: String = "",
-        size: Size = .medium, sounds: Bool = true, smoothMotion: Bool = true
+        size: Size = .medium, sounds: Bool = true, smoothMotion: Bool = true, topDown: Bool = false
     ) {
         self.enabled = enabled
         self.carId = carId
@@ -33,10 +35,11 @@ public struct Settings: Codable, Equatable, Sendable {
         self.size = size
         self.sounds = sounds
         self.smoothMotion = smoothMotion
+        self.topDown = topDown
     }
 
     private enum CodingKeys: String, CodingKey {
-        case enabled, carId, paintName, size, sounds, smoothMotion
+        case enabled, carId, paintName, size, sounds, smoothMotion, topDown
     }
 
     /// Settings saved by an earlier version lack the newer choices; those take their defaults.
@@ -48,7 +51,8 @@ public struct Settings: Codable, Equatable, Sendable {
             paintName: try c.decode(String.self, forKey: .paintName),
             size: try c.decode(Size.self, forKey: .size),
             sounds: try c.decode(Bool.self, forKey: .sounds),
-            smoothMotion: try c.decodeIfPresent(Bool.self, forKey: .smoothMotion) ?? true)
+            smoothMotion: try c.decodeIfPresent(Bool.self, forKey: .smoothMotion) ?? true,
+            topDown: try c.decodeIfPresent(Bool.self, forKey: .topDown) ?? false)
     }
 
     /// The settings saved at `url`, or the defaults if there are none. A file that cannot be read

@@ -6,10 +6,13 @@ import simd
 let cameraTilt = 35 * Float.pi / 180
 /// How far a raised pop-up lamp turns about its hinge, lifting its front edge.
 let popupAngle: Float = 0.9
+/// How far a folded soft top turns back about its hinge, and how small it ends up.
+let topFoldAngle: Float = 2.6
+let topFoldScale: Float = 0.18
 
 /// Which moving piece of the car a vertex belongs to.
 enum Slot: Int, CaseIterable {
-    case body, popupLeft, popupRight, wheelFrontLeft, wheelFrontRight, wheelRearLeft, wheelRearRight
+    case body, popupLeft, popupRight, wheelFrontLeft, wheelFrontRight, wheelRearLeft, wheelRearRight, softTop
 }
 
 /// Which color a vertex takes.
@@ -21,7 +24,7 @@ typealias Matrix = simd_float4x4
 
 /// What the car's shaders read each frame. Must match `Uniforms` in Shaders.swift.
 struct Uniforms {
-    var slots = (Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1))
+    var slots = (Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1), Matrix(1))
     var palette = (
         SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(),
         SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>(), SIMD4<Float>())
@@ -179,6 +182,12 @@ struct Rig {
         let raise = Matrix.turn(x: popupAngle * Float(scene.reaction.popupOpen))
         for popup in scene.car.body.popups {
             uniforms[popup.side == .left ? .popupLeft : .popupRight] = body * raise.about(popup.hinge)
+        }
+        if let top = scene.car.body.softTop {
+            // It swings up and back over its hinge while shrinking into a bundle on the deck.
+            let fold = Float(scene.reaction.topFold)
+            let fall = Matrix.turn(x: topFoldAngle * fold) * .scale(1 - (1 - topFoldScale) * fold)
+            uniforms[.softTop] = body * fall.about(top.hinge)
         }
 
         let halfTrack = Float(spec.trackWidth / 2 + spec.wheelPoke)

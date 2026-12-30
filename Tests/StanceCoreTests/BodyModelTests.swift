@@ -151,6 +151,23 @@ struct BodyModelTests {
         }
     }
 
+    @Test func softTopFoundWithHinge() throws {
+        let car = goodCar + [
+            Box(name: "softtop", material: "accent", extent: [1.2, 0.8, 0.3], center: [0, -0.6, 0.9], wrapped: true),
+        ]
+        let body = try load(car)
+        let top = try #require(body.softTop)
+        #expect(isClose(top.hinge, [0, -0.6, 0.9]))
+        #expect(top.parts.map(\.role) == [.accent])
+        #expect(top.parts[0].indices.count == 36)
+        #expect(!body.parts.contains { $0.positions.contains { isClose($0, [0.6, -0.2, 1.05]) } })
+        #expect(body.bounds.max.z >= 1.05 - 0.001)
+    }
+
+    @Test func carWithoutSoftTopHasNone() throws {
+        #expect(try load(goodCar).softTop == nil)
+    }
+
     @Test func flatNormals() throws {
         let body = try load(goodCar)
         let glass = try #require(body.parts.first { $0.role == .glass })

@@ -325,3 +325,79 @@ func wakesOnMove(input: MouseSample) {
 @Test func rightClickLeavesPopupsShut() {
     #expect(Reactor().step(rightPress).popupOpen == 0)
 }
+
+// MARK: Soft top
+
+private func middle(_ downs: Int = 1) -> MouseSample {
+    MouseSample(p: home, other: true, otherDowns: downs, screen: screen)
+}
+
+private func roadster() -> Reactor {
+    let reactor = Reactor()
+    reactor.hasSoftTop = true
+    return reactor
+}
+
+@Test func doubleMiddleClickFoldsTheTopAndAgainRaisesIt() {
+    let reactor = roadster()
+    var changes: [Bool] = []
+    reactor.onTopChange = { changes.append($0) }
+    reactor.step(middle())
+    reactor.run(0.2)
+    let fold = reactor.step(middle())
+    #expect(reactor.topDown)
+    #expect(fold.sounds == [.softTop])
+    let folded = reactor.run(ReactionTiming.topTravel + 0.05)
+    #expect(folded.last?.topFold == 1)
+    #expect(folded.map(\.topFold) == folded.map(\.topFold).sorted())
+
+    reactor.step(middle())
+    reactor.run(0.1)
+    reactor.step(middle())
+    #expect(!reactor.topDown)
+    #expect(reactor.run(ReactionTiming.topTravel + 0.05).last?.topFold == 0)
+    #expect(changes == [true, false])
+}
+
+@Test func slowMiddleClicksDoNothing() {
+    let reactor = roadster()
+    reactor.step(middle())
+    reactor.run(ReactionTiming.doubleClick + 0.1)
+    let state = reactor.step(middle())
+    #expect(!reactor.topDown)
+    #expect(state.sounds.isEmpty)
+    #expect(reactor.run(1).allSatisfy { $0.topFold == 0 })
+}
+
+@Test func twoPressesInOneFrameCountAsADoubleClick() {
+    let reactor = roadster()
+    reactor.step(middle(2))
+    #expect(reactor.topDown)
+}
+
+@Test func aThirdClickStartsANewPair() {
+    let reactor = roadster()
+    reactor.step(middle())
+    reactor.step(middle())
+    reactor.step(middle())
+    #expect(reactor.topDown)
+}
+
+@Test func carWithoutATopIgnoresMiddleClicks() {
+    let reactor = Reactor()
+    let state = reactor.step(middle(2))
+    #expect(!reactor.topDown)
+    #expect(state.topFold == 0)
+    #expect(state.sounds.isEmpty)
+}
+
+@Test func reduceMotionFoldsAtOnce() {
+    let reactor = roadster()
+    #expect(reactor.step(middle(2), reduceMotion: true).topFold == 1)
+}
+
+@Test func topSavedDownStartsFolded() {
+    let reactor = roadster()
+    reactor.topDown = true
+    #expect(reactor.step().topFold == 1)
+}

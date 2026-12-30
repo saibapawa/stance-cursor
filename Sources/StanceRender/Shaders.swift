@@ -6,7 +6,7 @@ using namespace metal;
 
 // Must match `Uniforms` in Rig.swift.
 struct Uniforms {
-    float4x4 slots[7];   // model meters to view points: x right, y up, z toward the camera
+    float4x4 slots[8];   // model meters to view points: x right, y up, z toward the camera
     float4 palette[12];  // rgb, and how much of it glows unshaded
     float4 outline;      // rgb, and the line width in points
     float4 light;        // xyz: the way to the light, in view space

@@ -8,7 +8,7 @@ public enum Effect: Equatable, Sendable {
 
 /// A sound that starts.
 public enum SoundCue: CaseIterable, Sendable {
-    case horn, rev, squeal, hazardTick, popup
+    case horn, rev, squeal, hazardTick, popup, softTop
 }
 
 /// What the car is doing in one frame, beyond where it is.
@@ -22,6 +22,8 @@ public struct ReactionState: Equatable, Sendable {
     public var hazardLit = false
     /// 0 = shut, 1 = fully open.
     public var popupOpen = 0.0
+    /// 0 = the soft top is up, 1 = folded away.
+    public var topFold = 0.0
     public var effect = Effect.none
     /// Seconds since `effect` began.
     public var effectTime = 0.0
@@ -43,6 +45,10 @@ public enum ReactionTiming {
     /// After the last scroll.
     public static let wheelspin = 0.6
     public static let spinOut = 0.9
+    /// The longest gap between the two middle clicks that fold or raise the soft top.
+    public static let doubleClick = 0.4
+    /// From up to folded away.
+    public static let topTravel = 0.5
 }
 
 // Tuning. Times in seconds, distances in points.
@@ -69,6 +75,19 @@ public final class Reactor {
     private var beamTarget = CGPoint.zero
     private var popupOpen = 0.0
 
+    /// Whether the car has a soft top; without one, middle clicks do nothing.
+    public var hasSoftTop = false
+    /// Whether the soft top is down (or folding down). Set it before the first step to start
+    /// with the top down; the fold then starts finished.
+    public var topDown = false {
+        didSet { if !started { topFold = topDown ? 1 : 0 } }
+    }
+    /// Told when a double middle click raises or lowers the top, with whether it is now down.
+    public var onTopChange: ((Bool) -> Void)?
+    private var topFold = 0.0
+    private var lastMiddleDown = -Double.infinity
+    private var started = false
+
     /// Where the held left button went down.
     private var pressPoint: CGPoint?
     private var dragStart: Double?
@@ -89,11 +108,13 @@ public final class Reactor {
 
     public func step(dt: Double, _ m: MouseSample, pose: CarPose, reduceMotion: Bool) -> ReactionState {
         time += max(dt, 0)
+        started = true
         var state = ReactionState()
 
         wake(m)
         lights(m, reduceMotion: reduceMotion, into: &state)
         popups(dt: dt, m, into: &state)
+        softTop(dt: dt, m, reduceMotion: reduceMotion, into: &state)
         hazards(m, into: &state)
         effects(m, into: &state)
         if m.volumeChanged { state.sounds.append(.horn) }
@@ -137,6 +158,28 @@ public final class Reactor {
         let travel = max(dt, 0) / ReactionTiming.popupTravel
         popupOpen = open ? min(popupOpen + travel, 1) : max(popupOpen - travel, 0)
         state.popupOpen = popupOpen
+    }
+
+    private func softTop(dt: Double, _ m: MouseSample, reduceMotion: Bool, into state: inout ReactionState) {
+        if hasSoftTop, m.otherDowns > 0 {
+            // Two presses in one frame, or a second soon after the first, make a double click.
+            if m.otherDowns >= 2 || time - lastMiddleDown <= ReactionTiming.doubleClick {
+                topDown.toggle()
+                lastMiddleDown = -.infinity
+                state.sounds.append(.softTop)
+                onTopChange?(topDown)
+            } else {
+                lastMiddleDown = time
+            }
+        }
+        let target = topDown ? 1.0 : 0.0
+        if reduceMotion {
+            topFold = target
+        } else {
+            let travel = max(dt, 0) / ReactionTiming.topTravel
+            topFold = topDown ? min(topFold + travel, 1) : max(topFold - travel, 0)
+        }
+        state.topFold = hasSoftTop ? topFold : 0
     }
 
     private func hazards(_ m: MouseSample, into state: inout ReactionState) {

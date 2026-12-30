@@ -84,7 +84,8 @@ private final class Voices: @unchecked Sendable {
     }
 
     private func key(_ cue: SoundCue, pitch: Double) -> Key {
-        Key(cue: cue, ratio: cue == .horn ? pitch / Self.hornPitch : 1)
+        // The soft top makes the pop-up lamps' click, so the two share players.
+        Key(cue: cue == .softTop ? .popup : cue, ratio: cue == .horn ? pitch / Self.hornPitch : 1)
     }
 
     private func pool(for key: Key) -> [AVAudioPlayer] {

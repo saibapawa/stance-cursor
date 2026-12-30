@@ -102,4 +102,14 @@ struct SettingsTests {
         #expect(!changed)
         #expect(settings.carId == "a" && settings.paintName == "Chalk")
     }
+
+    @Test func topDownRoundTripsAndDefaultsUp() throws {
+        #expect(!Settings().topDown)
+        let old = #"{"enabled":true,"carId":"a","paintName":"b","size":"medium","sounds":true}"#
+        #expect(try !JSONDecoder().decode(Settings.self, from: Data(old.utf8)).topDown)
+        var settings = Settings()
+        settings.topDown = true
+        let copy = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        #expect(copy.topDown)
+    }
 }
