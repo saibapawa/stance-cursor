@@ -20,6 +20,7 @@ cp "$BIN/StanceCursor" "$APP/Contents/MacOS/"
 for folder in Cars Sounds; do
     if [[ -d $folder ]]; then cp -R $folder "$APP/Contents/Resources/"; fi
 done
+cp Resources/AppIcon.icns "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -28,6 +29,7 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleIdentifier</key><string>com.saibapawa.StanceCursor</string>
 <key>CFBundleExecutable</key><string>StanceCursor</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>

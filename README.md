@@ -1,3 +1,5 @@
+<img src="docs/media/images/icon.png" width="128" alt="Stance Cursor icon">
+
 # Stance Cursor
 
 A macOS menu bar app that replaces the mouse pointer with a tiny, low-angle 3D toy car that
@@ -6,9 +8,11 @@ drives after the pointer.
 - **Left click** flashes the headlights onto the spot you clicked.
 - **Right click** flashes amber light onto it.
 - **Dragging to select** blinks the hazards.
+- **Double-clicking the middle button** folds the Track Roadster's soft top away; do it again to
+  put the top back up. It stays the way you left it.
 
-Five cars come with it: Hot Hatch, Rotary Coupe (with pop-up headlights), Kei Truck, Wide GT and
-Off-Roader, each in a few paints.
+Six cars come with it: Hot Hatch, Rotary Coupe (with pop-up headlights), Kei Truck, Wide GT,
+Off-Roader and Track Roadster, each in a few paints.
 
 ![The five cars](docs/media/images/lineup.png)
 
