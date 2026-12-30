@@ -14,7 +14,7 @@ drives after the pointer.
 Six cars come with it: Hot Hatch, Rotary Coupe (with pop-up headlights), Kei Truck, Wide GT,
 Off-Roader and Track Roadster, each in a few paints.
 
-![The five cars](docs/media/images/lineup.png)
+![The six cars](docs/media/images/lineup.png)
 
 ## See it
 
@@ -23,6 +23,7 @@ Off-Roader and Track Roadster, each in a few paints.
 | ![Left click](docs/media/gifs/left-click-headlights.gif)<br>**Left click:** headlights | ![Right click](docs/media/gifs/right-click-amber.gif)<br>**Right click:** amber | ![Drag to select](docs/media/gifs/drag-select-hazards.gif)<br>**Drag to select:** hazards |
 | ![Pop-up lights](docs/media/gifs/pop-up-headlights.gif)<br>**Pop-up headlights** | ![Scroll](docs/media/gifs/scroll-wheelspin.gif)<br>**Scroll:** wheelspin | ![Shake](docs/media/gifs/shake-spin-out.gif)<br>**Shake the mouse:** spin out |
 | ![Suspension](docs/media/gifs/suspension-and-steering.gif)<br>**Suspension and steering** | ![App launch](docs/media/gifs/rev-on-app-launch.gif)<br>**An app opens:** rev | ![Volume](docs/media/gifs/volume-horn.gif)<br>**Volume change:** horn |
+| ![Soft top](docs/media/gifs/soft-top-fold.gif)<br>**Double middle click:** soft top folds away | ![Track Roadster](docs/media/gifs/track_roadster-drive.gif)<br>**Track Roadster** | |
 
 The GIFs are silent. The clips with sound are in [docs/media/features](docs/media/features), and a
 full tour of each car is in [docs/media/videos](docs/media/videos):
@@ -30,7 +31,8 @@ full tour of each car is in [docs/media/videos](docs/media/videos):
 [Rotary Coupe](docs/media/videos/rotary_coupe-tour.mp4) ·
 [Kei Truck](docs/media/videos/kei_truck-tour.mp4) ·
 [Wide GT](docs/media/videos/wide_gt-tour.mp4) ·
-[Off-Roader](docs/media/videos/off_roader-tour.mp4).
+[Off-Roader](docs/media/videos/off_roader-tour.mp4) ·
+[Track Roadster](docs/media/videos/track_roadster-tour.mp4).
 
 **Paints**
 
