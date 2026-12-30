@@ -1,0 +1,24 @@
+{
+  "id": "track_roadster",
+  "name": "Track Roadster",
+  "category": "Roadster",
+  "paints": [
+    { "name": "Track Red", "paint": "B5121B", "accent": "121212" },
+    { "name": "Lightning Yellow", "paint": "F4C20D", "accent": "121212" },
+    { "name": "Grand Prix White", "paint": "EEEDE8", "accent": "121212" },
+    { "name": "Moon Silver", "paint": "A9ADB3", "accent": "121212" }
+  ],
+  "wheelDiameter": 0.64,
+  "tireWidth": 0.22,
+  "rimStyle": "fiveSpoke",
+  "trackWidth": 1.48,
+  "wheelbase": 2.40,
+  "wheelPoke": 0.01,
+  "camberFront": -1.5,
+  "camberRear": -2.0,
+  "rideHeight": 0.07,
+  "stiffness": 0.75,
+  "damping": 0.65,
+  "popups": false,
+  "hornPitch": 640
+}

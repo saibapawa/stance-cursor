@@ -7,7 +7,7 @@ It refuses to export (and says why in plain words) when:
 - the triangle count is outside 300-1500
 - anything sits below the ground (Z < 0), or the lowest point is more than 0.1 m up
 - the headlights are not at the front (+Y)
-- a pop-up object is not named popup_L / popup_R
+- a pop-up object is not named popup_L / popup_R, or a soft top is not named softtop
 """
 import os
 
@@ -32,8 +32,8 @@ def problems():
     if "body" not in names:
         found.append("There is no object named body.")
     for o in objs:
-        if o.name not in ("body", "popup_L", "popup_R"):
-            found.append(f"The object {o.name} should be named body, popup_L or popup_R.")
+        if o.name not in ("body", "popup_L", "popup_R", "softtop"):
+            found.append(f"The object {o.name} should be named body, popup_L, popup_R or softtop.")
     triangles = 0
     head_y = []
     lowest = None
