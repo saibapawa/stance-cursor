@@ -96,6 +96,55 @@ To update later, download the ZIP again and repeat steps 2 and 3. Your settings 
 
 For developers: `./build.sh --no-install` only builds, into `build/`.
 
+### Or let an AI assistant install it
+
+An AI assistant can do steps 2 to 4 for you. Which kind you have matters:
+
+- **An assistant that can run Terminal commands on your Mac** can do the install itself. Examples
+  are Claude Code, Codex CLI, Gemini CLI, or a local model in an agent app that can use Terminal.
+- **A chat-only assistant** in a browser or chat app (Claude, ChatGPT or Gemini on the web or
+  phone) can't touch your Mac. Paste the same prompt and it will walk you through each step,
+  and you type the commands.
+
+Either way, Xcode (step 1) is yours to install, because the App Store needs you to click Get.
+
+**Steps:**
+
+1. Install Xcode and open it once (step 1 above).
+2. Start your assistant. For a Terminal assistant, open Terminal and start it (for example, type
+   `claude`, `codex` or `gemini` and press **Return**).
+3. Copy the whole prompt below, paste it in, and send it.
+4. Answer its questions and approve the commands it asks to run. Read each one first; none of
+   them should need your password.
+5. When it says it's done, click the car icon in the menu bar and choose **On**.
+
+**The prompt:**
+
+```text
+Please install Stance Cursor, a macOS menu bar app, on this Mac by building it from source.
+If you can't run Terminal commands here, guide me through each step instead and wait for me
+to tell you the result before moving on.
+
+1. Check the macOS version with `sw_vers -productVersion`. It must be 14 or later; if not, stop
+   and tell me.
+2. Check that full Xcode is installed with `xcodebuild -version`. If that fails, stop and tell
+   me to install Xcode from the App Store and open it once. Don't try to install it yourself.
+   If it says the Xcode license hasn't been agreed to, stop and ask me to run
+   `sudo xcodebuild -license accept` myself.
+3. Download the app: `git clone https://github.com/saibapawa/stance-cursor.git ~/stance-cursor`
+   (if that folder already exists, run `git -C ~/stance-cursor pull` instead).
+4. Build and install it: `cd ~/stance-cursor && ./build.sh`. This takes a few minutes. It worked
+   when a line ends in `0 failed` and the last line starts with `Installed`. If it fails, show
+   me the error and explain it in plain words; don't change any files to make it pass.
+5. Open it: `open ~/Applications/"Stance Cursor.app"`.
+6. Tell me: click the car icon in the menu bar and choose On to turn the pointer into a car;
+   press Control-Option-Command-V to turn it off and on; to remove it, quit it from its menu
+   and delete ~/Applications/Stance Cursor.app.
+
+Rules: don't use sudo, don't install other software, don't change system settings, and don't
+ask for my password.
+```
+
 ## Using it
 
 Click the car icon in the menu bar:
