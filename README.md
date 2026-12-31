@@ -36,6 +36,19 @@ full tour of each car is in [docs/media/videos](docs/media/videos):
 [Off-Roader](docs/media/videos/off_roader-tour.mp4) ·
 [Track Roadster](docs/media/videos/track_roadster-tour.mp4).
 
+**Keypad Controls**
+
+Every reaction can also be fired from a key: keypad 1 to 7 to start with. Turn on **Keypad
+Controls** in the menu and the keys work in any app. While it's on, the keypad doesn't type numbers.
+
+![The reactions and their keys](docs/media/images/key-mapping.png)
+
+To change a key, open **Preview Cars…** from the menu, click the key under a reaction, then press a
+keypad or function key (F1 to F20). Esc keeps the old key, Delete removes it, and **Reset Keys** puts
+them all back. Letter and number-row keys can't be used, so typing always keeps working.
+
+![The Preview Cars window](docs/media/images/preview-keys.png)
+
 **Paints**
 
 ![Every car in every paint](docs/media/images/all-paints.png)
