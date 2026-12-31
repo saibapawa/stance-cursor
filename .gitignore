@@ -7,3 +7,6 @@ __pycache__/
 
 # Internal design and plan notes stay local.
 docs/superpowers/
+
+# Private word list for scripts/privacy-check.sh.
+.privacy-words

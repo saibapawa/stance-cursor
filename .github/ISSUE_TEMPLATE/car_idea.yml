@@ -1,0 +1,24 @@
+name: Car idea
+description: Suggest a new car, paint or reaction.
+labels: [car idea]
+body:
+  - type: markdown
+    attributes:
+      value: Cars stay original, so describe the kind of car, not a real maker or model.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: The kind of car (for example "boxy 80s wagon"), its paints, and what makes it fun.
+    validations:
+      required: true
+  - type: textarea
+    id: reaction
+    attributes:
+      label: Anything special it does?
+      description: Like the pop-up lights or the folding soft top.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Will you build it?
+      options: ["Just an idea", "I'll try making it in Blender"]

@@ -2,6 +2,10 @@
 
 # Stance Cursor
 
+[![CI](https://github.com/saibapawa/stance-cursor/actions/workflows/ci.yml/badge.svg)](https://github.com/saibapawa/stance-cursor/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/saibapawa/stance-cursor/badge)](https://scorecard.dev/viewer/?uri=github.com/saibapawa/stance-cursor)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A macOS menu bar app that replaces the mouse pointer with a tiny, low-angle 3D toy car that
 drives after the pointer.
 
@@ -219,6 +223,17 @@ Click **Add More Cars…** in Preview Cars, or put a car folder in
   and the car, with the car's sound: no desktop icons, widgets, other windows or pointer. Build
   it with `swiftc -O scripts/record-showcase.swift -o build/record-showcase`; it needs the
   Screen Recording permission.
+
+## Contributing
+
+Bug reports, car ideas and fixes are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Report
+security problems privately, as [SECURITY.md](SECURITY.md) explains. Everyone taking part
+follows the [code of conduct](CODE_OF_CONDUCT.md).
+
+Before each commit, `scripts/hooks/pre-commit` runs Gitleaks and `scripts/privacy-check.sh`,
+which also looks inside binary and Blender files for home folder paths and email addresses.
+Turn it on with `git config core.hooksPath scripts/hooks`. The same checks run on GitHub for
+every push.
 
 ## License
 
