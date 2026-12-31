@@ -10,12 +10,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 }
 
+/// A folder named on the command line, as a full path, so a relative name such as `Cars`
+/// reads the same on every macOS version.
+func argumentFolder(_ path: String) -> URL {
+    URL(fileURLWithPath: path).absoluteURL.standardizedFileURL
+}
+
 // For car makers: `--check-cars [folder]` loads every car in `folder` (or in the app's and the
 // user's car folders), prints one line per car, and exits 0 only when every car loads cleanly.
 if let flag = CommandLine.arguments.firstIndex(of: "--check-cars") {
     var roots: [URL]
     if flag + 1 < CommandLine.arguments.count, !CommandLine.arguments[flag + 1].hasPrefix("--") {
-        roots = [URL(fileURLWithPath: CommandLine.arguments[flag + 1])]
+        roots = [argumentFolder(CommandLine.arguments[flag + 1])]
     } else {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         roots = [Bundle.main.resourceURL?.appendingPathComponent("Cars"),
@@ -38,7 +44,7 @@ if let flag = CommandLine.arguments.firstIndex(of: "--check-cars") {
 if let flag = CommandLine.arguments.firstIndex(of: "--selftest") {
     var folder: URL?
     if flag + 1 < CommandLine.arguments.count, !CommandLine.arguments[flag + 1].hasPrefix("--") {
-        folder = URL(fileURLWithPath: CommandLine.arguments[flag + 1])
+        folder = argumentFolder(CommandLine.arguments[flag + 1])
     }
     exit(SelfTest.run(cars: folder) ? 0 : 1)
 }
@@ -58,7 +64,7 @@ var overlay: Overlay?
 var demoSounds: SoundPlayer?
 if let flag = CommandLine.arguments.firstIndex(of: "--car"), flag + 1 < CommandLine.arguments.count {
     do {
-        let car = try Car.load(folder: URL(fileURLWithPath: CommandLine.arguments[flag + 1]))
+        let car = try Car.load(folder: argumentFolder(CommandLine.arguments[flag + 1]))
         guard let made = Overlay() else {
             fputs("This Mac cannot draw the car (no Metal).\n", stderr)
             exit(1)
