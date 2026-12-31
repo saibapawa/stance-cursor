@@ -1,6 +1,6 @@
 name: Car idea
 description: Suggest a new car, paint or reaction.
-labels: [car idea]
+labels: [car idea, needs triage]
 body:
   - type: markdown
     attributes:

@@ -26,6 +26,17 @@ model names, badges or factory paint names. Check it with
 5. Open a pull request saying what changed and why, with a screenshot or clip for anything
    you can see. The checks on GitHub must pass before it's merged.
 
+## How changes get accepted
+
+1. New issues get the `needs triage` label. The maintainer marks each one `accepted` (wanted;
+   anyone can pick it up) or `won't do`, with a reason. Small, well explained ones also get
+   `good first issue`.
+2. For anything big, comment on an `accepted` issue before starting, so two people don't build
+   the same thing.
+3. A pull request needs passing checks and the maintainer's approval before it's merged. For
+   first-time contributors, the checks start once the maintainer allows them to run.
+4. `needs changes` means it's close: push more commits to the same pull request.
+
 Keep the pointer safe: the normal arrow must come back whenever the car stops, for any
 reason. Changes that could leave it hidden need a test showing they don't.
 
