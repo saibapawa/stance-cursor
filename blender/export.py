@@ -66,6 +66,19 @@ def problems():
     return found, triangles
 
 
+def _forget_folders():
+    """Clears the folder each file browser last showed, so a saved file carries no home folder path.
+
+    The path sits in a fixed-size buffer, so it is written over before being emptied.
+    """
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "FILE_BROWSER" and space.params:
+                    space.params.directory = b"/" + b"_" * 60
+                    space.params.directory = b""
+
+
 def export_car(car_id):
     found, triangles = problems()
     if found:
@@ -88,5 +101,6 @@ def export_car(car_id):
         convert_world_material=False,
     )
     os.makedirs(HERE, exist_ok=True)
+    _forget_folders()
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, f"{car_id}.blend"), copy=True)
     return f"Exported {car_id}: {triangles} triangles."
