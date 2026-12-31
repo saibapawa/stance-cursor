@@ -15,13 +15,16 @@ enum SelfTest {
     private static let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
     /// Pixels per point, as on a Retina display.
     private static let scale = 2.0
-    /// The slowest frame allowed, 4 ms. `STANCE_SELFTEST_FRAME_MS` raises it for machines with
-    /// a shared virtual GPU, such as CI runners, whose odd frame is slow for reasons of their own.
-    private static let frameLimit: Double = {
+    /// The frame limit, as set by `STANCE_SELFTEST_FRAME_MS` for a shared virtual machine such
+    /// as a CI runner, or nil on a real Mac.
+    private static let sharedMachineLimit: Double? = {
         let raw = ProcessInfo.processInfo.environment["STANCE_SELFTEST_FRAME_MS"] ?? ""
-        guard let ms = Double(raw), ms.isFinite, ms >= 4 else { return 0.004 }
+        guard let ms = Double(raw), ms.isFinite, ms >= 4 else { return nil }
         return ms / 1000
     }()
+    /// On a real Mac the slowest frame must take under 4 ms. A shared machine stalls now and
+    /// then for reasons of its own, so there the 99th-percentile frame is held to its own limit.
+    private static let frameLimit = sharedMachineLimit ?? 0.004
     /// The first frames of a car build its triangles and wake the GPU, so they are not timed.
     private static let warmUp = 10
     private static let beamLimit = 4.0
@@ -204,10 +207,15 @@ enum SelfTest {
 
         times.sort()
         func ms(_ seconds: Double) -> String { String(format: "%.2f", seconds * 1000) }
+        let judged = sharedMachineLimit == nil
+            ? times.last ?? 0
+            : times.isEmpty ? 0 : times[min(times.count - 1, times.count * 99 / 100)]
         let worst = times.last ?? 0
         report(
-            undrawn == 0 && worst < frameLimit, id, "render",
-            "worst \(ms(worst)) ms, median \(ms(times[times.count / 2])) ms over \(times.count) frames "
+            undrawn == 0 && judged < frameLimit, id, "render",
+            "worst \(ms(worst)) ms, "
+                + (sharedMachineLimit == nil ? "" : "99th percentile \(ms(judged)) ms, ")
+                + "median \(ms(times[times.count / 2])) ms over \(times.count) frames "
                 + "after \(warmUp) warm-up frames (limit \(ms(frameLimit)))"
                 + (undrawn == 0 ? "" : ", \(undrawn) not drawn"))
 
