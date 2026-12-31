@@ -31,19 +31,24 @@ jobs:
           STANCE_SELFTEST_FRAME_MS: "100"
         run: ./build.sh --no-install
       - name: Check every car loads
+        run: '"build/Stance Cursor.app/Contents/MacOS/StanceCursor" --check-cars Cars'
+
+  privacy:
+    name: Secret and privacy scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Personal details
+        env:
+          PRIVACY_WORDS: ${{ secrets.PRIVACY_WORDS }}
         run: |
-          set +e
-          B="build/Stance Cursor.app/Contents/MacOS/StanceCursor"
-          "$B" --check-cars "build/Stance Cursor.app/Contents/Resources/Cars"; echo "bundle exit $?"
-          "$B" --check-cars "$PWD/Cars"; echo "repo exit $?"
-          "$B" --check-cars; echo "default exit $?"
-          cat > /tmp/ls.swift <<'SWIFT'
-          import Foundation
-          let u = URL(fileURLWithPath: CommandLine.arguments[1])
-          do {
-              let e = try FileManager.default.contentsOfDirectory(at: u, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
-              for x in e { print(x.lastPathComponent, (try? x.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory as Any) }
-          } catch { print("ERROR", error) }
-          SWIFT
-          swift /tmp/ls.swift "$PWD/Cars"
-          exit 1
+          sudo apt-get install -y zstd >/dev/null
+          scripts/privacy-check.sh
