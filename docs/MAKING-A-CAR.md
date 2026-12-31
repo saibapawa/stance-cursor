@@ -15,7 +15,7 @@ A car is a folder containing `car.json` and `body.usdz`.
 - Triangle count: 300 to 1500.
 - Flat-shaded low-poly.
 - The lowest point of the body must be between -0.05 m and 0.1 m from the ground. Tall cars need mud flaps or a bumper reaching down.
-- Only objects named `body`, `popup_L`, `popup_R`.
+- Only objects named `body`, `popup_L`, `popup_R` and `softtop`.
 
 ## 3) Materials
 
@@ -27,6 +27,15 @@ Only these role names are accepted: `paint`, `accent`, `glass`, `trim`, `light_h
 Objects `popup_L` and `popup_R` must have their origin at the hinge.
 - The app raises them 0.9 rad about the X axis.
 - Set `"popups": true` in `car.json`.
+
+## 4b) A soft top
+
+An object named `softtop` is a roof that folds away. Its origin must be on the fold hinge, at the
+back of the cockpit.
+- A double middle click (or its key) swings it back 2.6 rad about the X axis while it shrinks to
+  about a fifth of its size, and again raises it.
+- It may use any role materials, `glass` included for a rear window.
+- Model the cockpit under it (seats, roll hoops), as it shows with the top down.
 
 ## 5) car.json fields
 

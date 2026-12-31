@@ -177,7 +177,10 @@ Click the car icon in the menu bar:
 - **Smooth Motion (60 fps)**: on, the car moves at 60 frames a second. Off, it moves at 30 while
   driving, which uses less CPU. At rest it always drops to 15. With it off, the click dot also
   updates at 30 frames a second.
-- **Preview Cars…**: every car in a window, with buttons to try each effect.
+- **Keypad Controls**: fires each reaction from a key (keypad 1 to 7 to start with), in any app.
+  While it's on, the keypad doesn't type numbers.
+- **Preview Cars…**: every car in a window, with buttons to try each effect and the key that
+  fires it. Click a key to change it.
 - **Quit Stance Cursor**.
 
 ## Turning it off
@@ -195,8 +198,8 @@ back.
 
 ## Adding a car
 
-Put a car folder in `~/Library/Application Support/Stance Cursor/Cars/`. The app picks it up
-straight away. How to make one in Blender is in [docs/MAKING-A-CAR.md](docs/MAKING-A-CAR.md).
+Click **Add More Cars…** in Preview Cars, or put a car folder in
+`~/Library/Application Support/Stance Cursor/Cars/` yourself. The app picks it up straight away. How to make one in Blender is in [docs/MAKING-A-CAR.md](docs/MAKING-A-CAR.md).
 
 ## For developers
 
@@ -205,6 +208,8 @@ straight away. How to make one in Blender is in [docs/MAKING-A-CAR.md](docs/MAKI
   PASS/FAIL lines. `build.sh` runs it on every build.
 - `--check-cars [folder]` loads every car and says which are broken.
 - `--preview` opens the Preview window at launch.
+- `--support <folder>` keeps settings and your own cars in that folder instead of the real one,
+  for trying things without touching your own setup.
 - `--car <folder> --demo drive|still` drives one car on a scripted pointer, leaving your arrow
   alone; add `--fps 30` to try the Smooth Motion off rate.
 - `--demo tour` runs every reaction in turn on a 24 s loop, for recording showcase clips. Add
@@ -214,3 +219,7 @@ straight away. How to make one in Blender is in [docs/MAKING-A-CAR.md](docs/MAKI
   and the car, with the car's sound: no desktop icons, widgets, other windows or pointer. Build
   it with `swiftc -O scripts/record-showcase.swift -o build/record-showcase`; it needs the
   Screen Recording permission.
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it; keep the copyright notice.
