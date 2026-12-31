@@ -31,7 +31,10 @@ jobs:
           STANCE_SELFTEST_FRAME_MS: "100"
         run: ./build.sh --no-install
       - name: Check every car loads
-        run: '"build/Stance Cursor.app/Contents/MacOS/StanceCursor" --check-cars Cars'
+        run: |
+          ls -la Cars Cars/hot_hatch
+          "build/Stance Cursor.app/Contents/MacOS/StanceCursor" --check-cars "$PWD/Cars"
+          "build/Stance Cursor.app/Contents/MacOS/StanceCursor" --check-cars "build/Stance Cursor.app/Contents/Resources/Cars"
 
   privacy:
     name: Secret and privacy scan
