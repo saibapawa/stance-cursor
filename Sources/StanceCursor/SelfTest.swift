@@ -15,7 +15,13 @@ enum SelfTest {
     private static let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
     /// Pixels per point, as on a Retina display.
     private static let scale = 2.0
-    private static let frameLimit = 0.004
+    /// The slowest frame allowed, 4 ms. `STANCE_SELFTEST_FRAME_MS` raises it for machines with
+    /// a shared virtual GPU, such as CI runners, whose odd frame is slow for reasons of their own.
+    private static let frameLimit: Double = {
+        let raw = ProcessInfo.processInfo.environment["STANCE_SELFTEST_FRAME_MS"] ?? ""
+        guard let ms = Double(raw), ms.isFinite, ms >= 4 else { return 0.004 }
+        return ms / 1000
+    }()
     /// The first frames of a car build its triangles and wake the GPU, so they are not timed.
     private static let warmUp = 10
     private static let beamLimit = 4.0

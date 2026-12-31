@@ -26,6 +26,9 @@ jobs:
       - name: Unit tests
         run: swift test
       - name: Build the app and run its self-test
+        # The runner's virtual GPU has slow odd frames, so allow 100 ms (4 ms on a real Mac).
+        env:
+          STANCE_SELFTEST_FRAME_MS: "100"
         run: ./build.sh --no-install
       - name: Check every car loads
         run: '"build/Stance Cursor.app/Contents/MacOS/StanceCursor" --check-cars Cars'
